@@ -103,7 +103,7 @@ private struct CalendarEditSwipe: ViewModifier {
                 Button { editing = calendar } label: {
                     Image(systemName: "pencil.and.outline")
                 }
-                .tint(.brand)
+                .tint(Color(.darkGray))
             }
         }
     }

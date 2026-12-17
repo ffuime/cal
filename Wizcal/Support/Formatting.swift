@@ -71,9 +71,9 @@ enum CalendarMath {
     }
 }
 
-/// withdays://day/2026-10-26 opens the app on that day (used by the widget).
+/// wizcal://day/2026-10-26 opens the app on that day (used by the widget).
 enum DeepLink {
-    static let scheme = "withdays"
+    static let scheme = "wizcal"
 
     private static let formatter: DateFormatter = {
         let formatter = DateFormatter()

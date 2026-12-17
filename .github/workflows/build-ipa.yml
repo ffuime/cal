@@ -28,8 +28,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project QYOBI.xcodeproj \
-            -scheme QYOBI \
+            -project Wizcal.xcodeproj \
+            -scheme Wizcal \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -38,19 +38,19 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build | tee build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
-          test -d build/Build/Products/Release-iphoneos/QYOBI.app
+          test -d build/Build/Products/Release-iphoneos/Wizcal.app
 
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/QYOBI.app Payload/
-          zip -qry QYOBI-unsigned.ipa Payload
-          ls -la QYOBI-unsigned.ipa
+          cp -R build/Build/Products/Release-iphoneos/Wizcal.app Payload/
+          zip -qry Wizcal-unsigned.ipa Payload
+          ls -la Wizcal-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: QYOBI-unsigned-ipa
-          path: QYOBI-unsigned.ipa
+          name: Wizcal-unsigned-ipa
+          path: Wizcal-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         if: failure()

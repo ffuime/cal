@@ -1,4 +1,4 @@
-name: QYOBI
+name: Wizcal
 options:
   bundleIdPrefix: com.ffuime
   deploymentTarget:
@@ -13,22 +13,22 @@ settings:
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
 targets:
-  QYOBI:
+  Wizcal:
     type: application
     platform: iOS
     sources:
-      - path: WithDays
+      - path: Wizcal
     dependencies:
-      - target: QYOBIWidget
+      - target: WizcalWidget
         embed: true
     entitlements:
-      path: Config/QYOBI.entitlements
+      path: Config/Wizcal.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.ffuime.qyobi]
+        com.apple.security.application-groups: [group.com.ffuime.wizcal]
     info:
-      path: Config/QYOBI-Info.plist
+      path: Config/Wizcal-Info.plist
       properties:
-        CFBundleDisplayName: QYOBI
+        CFBundleDisplayName: Wizcal
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
@@ -38,32 +38,32 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCalendarsFullAccessUsageDescription: カレンダーの予定を表示・編集するために使用します。
         CFBundleURLTypes:
-          - CFBundleURLName: com.ffuime.qyobi
-            CFBundleURLSchemes: [withdays]
+          - CFBundleURLName: com.ffuime.wizcal
+            CFBundleURLSchemes: [wizcal]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.wizcal
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
-  QYOBIWidget:
+  WizcalWidget:
     type: app-extension
     platform: iOS
     sources:
-      - path: WithDaysWidget
-      - path: WithDays/Support/Formatting.swift
-      - path: WithDays/Support/Theme.swift
-      - path: WithDays/Support/AppGroup.swift
+      - path: WizcalWidget
+      - path: Wizcal/Support/Formatting.swift
+      - path: Wizcal/Support/Theme.swift
+      - path: Wizcal/Support/AppGroup.swift
     entitlements:
-      path: Config/QYOBIWidget.entitlements
+      path: Config/WizcalWidget.entitlements
       properties:
-        com.apple.security.application-groups: [group.com.ffuime.qyobi]
+        com.apple.security.application-groups: [group.com.ffuime.wizcal]
     info:
-      path: Config/QYOBIWidget-Info.plist
+      path: Config/WizcalWidget-Info.plist
       properties:
-        CFBundleDisplayName: QYOBI
+        CFBundleDisplayName: Wizcal
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.widgetkit-extension
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi.widget
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.wizcal.widget

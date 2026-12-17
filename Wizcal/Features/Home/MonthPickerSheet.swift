@@ -29,38 +29,7 @@ struct MonthPickerSheet: View {
     private var shownYear: Int { year ?? selectedYear }
 
     var body: some View {
-        VStack(spacing: 0) {
-            ZStack {
-                Text(String(shownYear))
-                    .font(.system(size: 22, weight: .bold))
-                    .monospacedDigit()
-                    .contentTransition(.numericText(value: Double(shownYear)))
-                    .animation(.snappy, value: shownYear)
-                HStack {
-                    Button { dismiss() } label: {
-                        Image(systemName: "xmark")
-                            .font(.system(size: 16, weight: .semibold))
-                            .frame(width: 36, height: 36)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    Spacer()
-                    // Back to this year; hidden while already there.
-                    Button { scroll(to: thisYear) } label: {
-                        Image(systemName: "arrow.uturn.left")
-                            .font(.system(size: 15, weight: .semibold))
-                            .frame(width: 36, height: 36)
-                    }
-                    .buttonStyle(.glass)
-                    .buttonBorderShape(.circle)
-                    .opacity(shownYear == thisYear ? 0 : 1)
-                    .disabled(shownYear == thisYear)
-                    .animation(.snappy, value: shownYear == thisYear)
-                }
-            }
-            .padding(.horizontal, 20)
-            .padding(.top, 20)
-
+        NavigationStack {
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 0) {
                     ForEach(years, id: \.self) { page in
@@ -82,8 +51,31 @@ struct MonthPickerSheet: View {
                     sideButton(1, icon: "chevron.right")
                 }
             }
-            .frame(maxHeight: .infinity)
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .cancellationAction) {
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark")
+                    }
+                }
+                ToolbarItem(placement: .principal) {
+                    Text(String(shownYear))
+                        .font(.system(size: 20, weight: .bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(shownYear)))
+                        .animation(.snappy, value: shownYear)
+                }
+                // Back to this year; only while away from it.
+                if shownYear != thisYear {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button { scroll(to: thisYear) } label: {
+                            Image(systemName: "arrow.uturn.left")
+                        }
+                    }
+                }
+            }
         }
+        .tint(.primary)
     }
 
     private func monthGrid(_ year: Int) -> some View {

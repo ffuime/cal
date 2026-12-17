@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct QYOBIApp: App {
+struct WizcalApp: App {
     @State private var store = CalendarStore()
     @State private var templates = TemplateStore()
     @State private var toasts = ToastCenter()
@@ -16,7 +16,8 @@ struct QYOBIApp: App {
                 .environment(templates)
                 .environment(toasts)
                 .environment(meetDays)
-                .tint(.brand)
+                // Buttons are black / white; checkmarks set the brand color themselves.
+                .tint(.primary)
                 .preferredColorScheme(AppTheme(rawValue: theme)?.colorScheme)
                 .onChange(of: theme) { _, _ in WidgetCenter.shared.reloadAllTimelines() }
         }
@@ -43,8 +44,10 @@ private struct RootView: View {
                 } description: {
                     Text("設定アプリで「カレンダー」へのフルアクセスを許可してください。")
                 } actions: {
-                    Button("設定を開く") {
+                    Button {
                         if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                    } label: {
+                        Text("設定を開く").foregroundStyle(Color(.systemBackground))
                     }
                     .buttonStyle(.glassProminent)
                 }

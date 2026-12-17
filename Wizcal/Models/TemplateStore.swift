@@ -54,7 +54,7 @@ final class TemplateStore {
 
 /// A template travels in a drag as plain text.
 enum TemplateTransfer {
-    private static let prefix = "withdays-template:"
+    private static let prefix = "wizcal-template:"
 
     static func payload(_ id: UUID) -> String {
         prefix + id.uuidString

@@ -215,6 +215,7 @@ struct EventEditorView: View {
             Button(action: save) {
                 Text("保存")
                     .font(.system(size: 17, weight: .bold))
+                    .foregroundStyle(Color(.systemBackground))
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }

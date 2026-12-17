@@ -3,7 +3,7 @@ import Foundation
 /// Settings shared with the widget. Falls back to the app's own defaults when the group isn't available
 /// (e.g. an unsigned build without the App Group entitlement).
 enum AppGroup {
-    static let id = "group.com.ffuime.qyobi"
+    static let id = "group.com.ffuime.wizcal"
 
     nonisolated(unsafe) static let defaults: UserDefaults = UserDefaults(suiteName: id) ?? .standard
 

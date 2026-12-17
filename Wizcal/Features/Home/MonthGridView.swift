@@ -141,6 +141,15 @@ private struct WeekRow: View {
                     }
                 }
 
+                // Over the cells rather than inside them, so tapping a heart never starts the day's long press.
+                HStack(spacing: 0) {
+                    ForEach(Array(week.enumerated()), id: \.offset) { _, day in
+                        MeetHeart(day: day, disabled: relocation != nil)
+                            .opacity(CalendarMath.isSameMonth(day, month) ? 1 : 0.35)
+                            .frame(width: width, alignment: .topTrailing)
+                    }
+                }
+
                 ForEach(placed) { item in
                     let top = GridMetrics.laneTop + CGFloat(item.lane) * GridMetrics.laneHeight
                     // Only lines that fit completely; the row is not clipped so today's number can grow past it.
@@ -201,7 +210,6 @@ private struct DayCell: View {
     let actions: GridActions
 
     @Environment(\.todayPulse) private var todayPulse
-    @Environment(MeetDayStore.self) private var meetDays
     @State private var pressing = false
     @State private var indicatorVisible = true
 
@@ -257,8 +265,6 @@ private struct DayCell: View {
                 }
                 .padding(.leading, 2)
                 .padding(.top, 1)
-
-            meetHeart
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .opacity(inMonth ? 1 : 0.35)
@@ -276,16 +282,23 @@ private struct DayCell: View {
             pressProgress(isPressing && !relocating, $pressing, $indicatorVisible)
         }
     }
+}
 
-    /// 「会う日」: a heart right-aligned on the date's line; a tap fills it.
-    private var meetHeart: some View {
+/// 「会う日」: a heart right-aligned on the date's line; a tap fills it.
+private struct MeetHeart: View {
+    let day: Date
+    let disabled: Bool
+
+    @Environment(MeetDayStore.self) private var meetDays
+
+    var body: some View {
         let isMeet = meetDays.contains(day)
-        return Button {
+        Button {
             withAnimation(.snappy(duration: 0.2)) { meetDays.toggle(day) }
         } label: {
             Image(systemName: isMeet ? "heart.fill" : "heart")
-                .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(isMeet ? Color.meet : Color.secondary.opacity(0.6))
+                .font(.system(size: 10, weight: isMeet ? .semibold : .regular))
+                .foregroundStyle(isMeet ? Color.meet : Color.secondary.opacity(0.28))
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.bounce, value: isMeet)
                 .frame(width: 24, height: 20, alignment: .trailing)
@@ -294,8 +307,9 @@ private struct DayCell: View {
         }
         .buttonStyle(.plain)
         .sensoryFeedback(.impact(weight: .light), trigger: isMeet)
-        .disabled(relocating)
-        .frame(maxWidth: .infinity, alignment: .topTrailing)
+        .disabled(disabled)
+        // While moving / duplicating, taps fall through to the day underneath.
+        .allowsHitTesting(!disabled)
         .accessibilityLabel(isMeet ? "会う日を解除" : "会う日にする")
     }
 }

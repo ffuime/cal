@@ -60,7 +60,7 @@ struct DayEventList: View {
                         Button { onEdit(event) } label: {
                             Image(systemName: "pencil.and.outline")
                         }
-                        .tint(.brand)
+                        .tint(Color(.darkGray))
                     }
             }
 

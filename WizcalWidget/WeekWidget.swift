@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 
 @main
-struct WithDaysWidgetBundle: WidgetBundle {
+struct WizcalWidgetBundle: WidgetBundle {
     var body: some Widget {
         WeekWidget()
     }
@@ -157,7 +157,7 @@ struct WeekWidgetView: View {
                     }
                 }
             } else {
-                Text("QYOBI を開いて、カレンダーへのアクセスを許可してください。")
+                Text("Wizcal を開いて、カレンダーへのアクセスを許可してください。")
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)

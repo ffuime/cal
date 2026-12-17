@@ -44,7 +44,7 @@ struct UndoToastView: View {
             Button("元に戻す", action: onUndo)
                 .font(.system(size: 14, weight: .bold))
                 .underline()
-                .foregroundStyle(Color.brand)
+                .foregroundStyle(.primary)
         }
         .lineLimit(1)
         .minimumScaleFactor(0.8)
