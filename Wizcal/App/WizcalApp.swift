@@ -1,5 +1,4 @@
 import SwiftUI
-import WidgetKit
 
 @main
 struct WizcalApp: App {
@@ -19,7 +18,6 @@ struct WizcalApp: App {
                 // Buttons are black / white; checkmarks set the brand color themselves.
                 .tint(.primary)
                 .preferredColorScheme(AppTheme(rawValue: theme)?.colorScheme)
-                .onChange(of: theme) { _, _ in WidgetCenter.shared.reloadAllTimelines() }
         }
     }
 }

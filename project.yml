@@ -18,13 +18,6 @@ targets:
     platform: iOS
     sources:
       - path: Wizcal
-    dependencies:
-      - target: WizcalWidget
-        embed: true
-    entitlements:
-      path: Config/Wizcal.entitlements
-      properties:
-        com.apple.security.application-groups: [group.com.ffuime.wizcal]
     info:
       path: Config/Wizcal-Info.plist
       properties:
@@ -44,26 +37,4 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.wizcal
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
-  WizcalWidget:
-    type: app-extension
-    platform: iOS
-    sources:
-      - path: WizcalWidget
-      - path: Wizcal/Support/Formatting.swift
-      - path: Wizcal/Support/Theme.swift
-      - path: Wizcal/Support/AppGroup.swift
-    entitlements:
-      path: Config/WizcalWidget.entitlements
-      properties:
-        com.apple.security.application-groups: [group.com.ffuime.wizcal]
-    info:
-      path: Config/WizcalWidget-Info.plist
-      properties:
-        CFBundleDisplayName: Wizcal
-        CFBundleShortVersionString: $(MARKETING_VERSION)
-        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSExtension:
-          NSExtensionPointIdentifier: com.apple.widgetkit-extension
-    settings:
-      base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.wizcal.widget
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon

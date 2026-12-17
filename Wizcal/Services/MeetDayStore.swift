@@ -1,8 +1,7 @@
 import Foundation
 import Observation
-import WidgetKit
 
-/// Days marked 「会う日」 with the heart in a day cell. Kept as yyyy-MM-dd strings in the App Group.
+/// Days marked 「会う日」 with the heart in a day cell. Kept as yyyy-MM-dd strings in the app's settings.
 @MainActor
 @Observable
 final class MeetDayStore {
@@ -33,6 +32,5 @@ final class MeetDayStore {
         let key = Self.key(day)
         if days.contains(key) { days.remove(key) } else { days.insert(key) }
         AppGroup.defaults.set(days.sorted(), forKey: SettingsKey.meetDays)
-        WidgetCenter.shared.reloadAllTimelines()
     }
 }

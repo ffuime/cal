@@ -460,7 +460,7 @@ struct HomeView: View {
         selectedDate = today
     }
 
-    /// Widget links: wizcal://day/<date> focuses that day.
+    /// Links: wizcal://day/<date> focuses that day.
     private func open(_ url: URL) {
         guard let day = DeepLink.day(from: url) else { return }
         path.removeAll()

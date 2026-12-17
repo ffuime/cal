@@ -59,7 +59,7 @@ enum AppTheme: String, CaseIterable, Identifiable {
         }
     }
 
-    /// The theme chosen in the app, readable from the widgets through the App Group.
+    /// The theme chosen in the app.
     static var current: AppTheme {
         AppTheme(rawValue: AppGroup.defaults.string(forKey: SettingsKey.theme) ?? "") ?? .system
     }

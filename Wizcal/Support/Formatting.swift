@@ -71,7 +71,7 @@ enum CalendarMath {
     }
 }
 
-/// wizcal://day/2026-10-26 opens the app on that day (used by the widget).
+/// wizcal://day/2026-10-26 opens the app on that day.
 enum DeepLink {
     static let scheme = "wizcal"
 
