@@ -35,6 +35,6 @@ targets:
             CFBundleURLSchemes: [wizcal]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.wizcal
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
