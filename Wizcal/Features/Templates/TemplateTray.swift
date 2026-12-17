@@ -137,6 +137,7 @@ struct TemplateTray: View {
     }
 
     private func color(for template: EventTemplate) -> Color {
+        if template.draft.isShared, store.canShare { return .brand }
         guard let cgColor = (store.calendar(id: template.draft.calendarID) ?? store.defaultCalendar)?.cgColor else { return .gray }
         return Color(cgColor: cgColor)
     }

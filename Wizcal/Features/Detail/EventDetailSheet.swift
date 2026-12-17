@@ -46,6 +46,11 @@ struct EventDetailSheet: View {
                                 .font(.system(size: 15))
                                 .monospacedDigit()
                                 .foregroundStyle(.secondary)
+                            if event.isShared {
+                                Label("ふたりの予定", systemImage: "heart.circle")
+                                    .font(.system(size: 13))
+                                    .foregroundStyle(Color.brand)
+                            }
                             if event.hasRecurrenceRules {
                                 Label(Recurrence(rule: event.recurrenceRules?.first).summary, systemImage: "repeat")
                                     .font(.system(size: 13))

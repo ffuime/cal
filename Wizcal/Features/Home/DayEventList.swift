@@ -33,11 +33,11 @@ struct DayEventList: View {
             return a.startDate < b.startDate
         }
         List {
-            ForEach(events, id: \.self) { event in
+            ForEach(events, id: \.itemID) { event in
                 EventRow(event: event, dayStart: start, dayEnd: end)
                     .listRowSeparator(.visible, edges: .bottom)
                     // No line above the first row.
-                    .listRowSeparator(event == events.first ? .hidden : .visible, edges: .top)
+                    .listRowSeparator(event.itemID == events.first?.itemID ? .hidden : .visible, edges: .top)
                     .listRowInsets(Self.rowInsets)
                     .contentShape(Rectangle())
                     .onTapGesture { onEdit(event) }

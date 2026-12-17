@@ -14,10 +14,10 @@ struct CalFab: View {
         } label: {
             Image(systemName: icon)
                 .font(.system(size: 26.4, weight: .semibold))
-                .foregroundStyle(Color(.systemBackground))
+                .foregroundStyle(.white)
                 .contentTransition(.symbolEffect(.replace))
                 .frame(width: size, height: size)
-                .glassEffect(.regular.tint(Color.primary).interactive(), in: .circle)
+                .glassEffect(.regular.tint(Color.brand).interactive(), in: .circle)
                 .contentShape(Circle())
         }
         .buttonStyle(.plain)

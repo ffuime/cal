@@ -9,6 +9,8 @@ struct HomeView: View {
     @Environment(CalendarStore.self) private var store
     @Environment(TemplateStore.self) private var templates
     @Environment(ToastCenter.self) private var toasts
+    @Environment(PairStore.self) private var pair
+    @State private var showActivity = false
 
     /// Pages are month offsets from the month the app launched in.
     private static let pageRange = -600...600
@@ -79,6 +81,10 @@ struct HomeView: View {
             .overlay(alignment: .bottom) { trayLayer }
             .overlay(alignment: .bottom) { calendarBar }
             .overlay(alignment: .bottom) { toastLayer }
+            .overlay(alignment: .top) {
+                PairBanner { showActivity = true }
+                    .animation(.snappy, value: pair.banner?.id)
+            }
     }
 
     /// The calendar's sheets: month picker, editor and event detail.
@@ -87,6 +93,9 @@ struct HomeView: View {
             .sheet(isPresented: $showMonthPicker) {
                 MonthPickerSheet(selected: displayedMonth) { jump(to: $0) }
                     .presentationDetents([.medium])
+            }
+            .sheet(isPresented: $showActivity) {
+                ActivityView()
             }
             .sheet(item: $editor) { mode in
                 EventEditorView(mode: mode, day: selectedDate)
@@ -214,6 +223,11 @@ struct HomeView: View {
         .sharedBackgroundVisibility(.hidden)
 
         ToolbarItemGroup(placement: .topBarTrailing) {
+            if pair.isPaired {
+                Button { showActivity = true } label: {
+                    Image(systemName: pair.unreadCount > 0 ? "bell.badge" : "bell")
+                }
+            }
             NavigationLink(value: HomeRoute.search) {
                 Image(systemName: "magnifyingglass")
             }
@@ -349,7 +363,7 @@ struct HomeView: View {
         if let toast = toasts.current {
             UndoToastView(toast: toast) { toasts.performUndo() }
                 .padding(.horizontal, 20 + 56 + 10)
-                .padding(.bottom, 20)
+                .padding(.bottom, showsImport ? 20 + 56 + 12 : 20)
                 .id(toast.id)
         }
     }
@@ -373,6 +387,8 @@ struct HomeView: View {
                             .frame(height: 56)
                             .glassEffect(.regular, in: .capsule)
                             .transition(.scale(scale: 0.8).combined(with: .opacity))
+                    } else if showsImport {
+                        importButton
                     } else {
                         Spacer()
                     }
@@ -388,9 +404,31 @@ struct HomeView: View {
                     if relocation != nil { confirmRelocation() } else { openEditor(.new) }
                 }
             }
+            .animation(.snappy, value: showsImport)
             .opacity(showTemplates ? 0 : 1)
             .transition(.move(edge: .leading).combined(with: .opacity))
         }
+    }
+
+    private var showsImport: Bool { store.hasExternalChanges && relocation == nil && path.isEmpty }
+
+    /// Shown when Apple's calendar changed outside this app; the calendar keeps what it had until then.
+    private var importButton: some View {
+        Button {
+            withAnimation(.snappy) { store.importChanges() }
+        } label: {
+            Label("カレンダーをインポート", systemImage: "arrow.down.circle")
+                .font(.system(size: 15, weight: .bold))
+                .foregroundStyle(.white)
+                .lineLimit(1)
+                .minimumScaleFactor(0.8)
+                .frame(maxWidth: .infinity)
+                .frame(height: 56)
+                .background(Color.black, in: .capsule)
+                .contentShape(.capsule)
+        }
+        .buttonStyle(.plain)
+        .transition(.scale(scale: 0.8).combined(with: .opacity))
     }
 
     // MARK: Actions

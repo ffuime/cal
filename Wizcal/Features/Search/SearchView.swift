@@ -31,7 +31,7 @@ struct SearchView: View {
         List {
             ForEach(groups) { group in
                 Section(Fmt.fullDate(group.day)) {
-                    ForEach(group.events, id: \.self) { event in
+                    ForEach(group.events, id: \.itemID) { event in
                         Button { onSelect(event.startDate) } label: { row(event) }
                     }
                 }

@@ -35,6 +35,7 @@ struct EventEditorView: View {
 
     @Environment(CalendarStore.self) private var store
     @Environment(TemplateStore.self) private var templates
+    @Environment(PairStore.self) private var pair
     @Environment(\.dismiss) private var dismiss
 
     @State private var draft: EventDraft
@@ -79,6 +80,27 @@ struct EventEditorView: View {
         !draft.title.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
     }
 
+    /// Repeating Apple events stay in Apple's calendar; shared events don't repeat (yet).
+    private var canToggleShare: Bool {
+        guard pair.isPaired else { return false }
+        if let event = editingEvent, !event.isShared, event.hasRecurrenceRules { return false }
+        return true
+    }
+
+    private var sharing: Bool { draft.isShared && pair.isPaired }
+
+    private var shareBinding: Binding<Bool> {
+        Binding(
+            get: { draft.isShared },
+            set: { on in
+                withAnimation {
+                    draft.isShared = on
+                    if on { draft.recurrence = Recurrence() }
+                }
+            }
+        )
+    }
+
     private var selectedCalendar: EKCalendar? {
         store.calendar(id: draft.calendarID) ?? store.defaultCalendar
     }
@@ -96,14 +118,22 @@ struct EventEditorView: View {
                     )
                     .frame(minHeight: 30)
                     .anchorPreference(key: TitleFieldAnchor.self, value: .bounds) { $0 }
-                    NavigationLink(value: EditorPath.calendar) {
-                        HStack {
-                            Text("カレンダー")
-                            Spacer()
-                            if let calendar = selectedCalendar {
-                                CalendarDot(color: Color(cgColor: calendar.cgColor), size: 9)
-                                Text(calendar.title)
-                                    .foregroundStyle(.secondary)
+                    if canToggleShare {
+                        Toggle(isOn: shareBinding) {
+                            Label("相手と共有する", systemImage: "heart.circle")
+                        }
+                        .tint(.brand)
+                    }
+                    if !sharing {
+                        NavigationLink(value: EditorPath.calendar) {
+                            HStack {
+                                Text("カレンダー")
+                                Spacer()
+                                if let calendar = selectedCalendar {
+                                    CalendarDot(color: Color(cgColor: calendar.cgColor), size: 9)
+                                    Text(calendar.title)
+                                        .foregroundStyle(.secondary)
+                                }
                             }
                         }
                     }
@@ -115,8 +145,10 @@ struct EventEditorView: View {
                         DatePicker("開始", selection: startBinding, displayedComponents: dateComponents)
                         DatePicker("終了", selection: $draft.end, in: draft.start..., displayedComponents: dateComponents)
                     }
-                    NavigationLink(value: EditorPath.repeatRule) {
-                        LabeledContent("くりかえし", value: draft.recurrence.summary)
+                    if !sharing {
+                        NavigationLink(value: EditorPath.repeatRule) {
+                            LabeledContent("くりかえし", value: draft.recurrence.summary)
+                        }
                     }
                 }
 
@@ -176,7 +208,10 @@ struct EventEditorView: View {
             }
         }
         .task {
-            if draft.calendarID == nil { draft.calendarID = store.defaultCalendar?.calendarIdentifier }
+            // Shared events carry a stand-in calendar; turning sharing off then lands in the default one.
+            if store.calendar(id: draft.calendarID) == nil { draft.calendarID = store.defaultCalendar?.calendarIdentifier }
+            // 「相手と共有する」 starts on for new events, but only once paired.
+            if !pair.isPaired { draft.isShared = false }
             if case .new = mode {
                 try? await Task.sleep(for: .milliseconds(400))
                 titleFocused = true
@@ -215,11 +250,12 @@ struct EventEditorView: View {
             Button(action: save) {
                 Text("保存")
                     .font(.system(size: 17, weight: .bold))
-                    .foregroundStyle(Color(.systemBackground))
+                    .foregroundStyle(.white)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 6)
             }
             .buttonStyle(.glassProminent)
+            .tint(.brand)
 
             if editingEvent != nil {
                 Button(role: .destructive, action: requestDelete) {

@@ -8,7 +8,7 @@ on:
 jobs:
   build:
     runs-on: macos-26
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -18,6 +18,17 @@ jobs:
           echo "Using $XCODE"
           sudo xcode-select -s "$XCODE/Contents/Developer"
           xcodebuild -version
+
+      - name: Add Firebase config (optional)
+        env:
+          GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
+        run: |
+          if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
+            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > Wizcal/GoogleService-Info.plist
+            echo "GoogleService-Info.plist added"
+          else
+            echo "::warning::GOOGLE_SERVICE_INFO_PLIST secret is not set; sharing will be unavailable in this build"
+          fi
 
       - name: Generate Xcode project
         run: |
@@ -34,11 +45,19 @@ jobs:
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath build \
+            -skipPackagePluginValidation \
+            -skipMacroValidation \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build | tee build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
-          test -d build/Build/Products/Release-iphoneos/Wizcal.app
+          if [ ! -d build/Build/Products/Release-iphoneos/Wizcal.app ]; then
+            # Surface compile errors as annotations, readable without signing in.
+            grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r line; do
+              echo "::error::${line#*Wizcal/}"
+            done
+            exit 1
+          fi
 
       - name: Package IPA
         run: |

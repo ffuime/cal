@@ -182,7 +182,7 @@ private struct WeekRow: View {
     private func chipOpacity(_ item: PlacedEvent) -> Double {
         if item.isPinned { return 1 }
         // While moving / duplicating, only the chosen event (and its previews) stay solid.
-        if let relocation { return relocation.event == item.event ? 1 : 0.25 }
+        if let relocation { return relocation.event.isSameItem(as: item.event) ? 1 : 0.25 }
         let inMonth = CalendarMath.isSameMonth(week[item.startCol], month) || CalendarMath.isSameMonth(week[item.endCol], month)
         let past = dimPast && item.event.endDate < .now
         return (inMonth ? 1 : 0.45) * (past ? 0.4 : 1)
@@ -292,13 +292,13 @@ private struct MeetHeart: View {
     @Environment(MeetDayStore.self) private var meetDays
 
     var body: some View {
-        let isMeet = meetDays.contains(day)
+        let state = meetDays.state(day)
+        let isMeet = state == .both
         Button {
             withAnimation(.snappy(duration: 0.2)) { meetDays.toggle(day) }
         } label: {
-            Image(systemName: isMeet ? "heart.fill" : "heart")
-                .font(.system(size: 10, weight: isMeet ? .semibold : .regular))
-                .foregroundStyle(isMeet ? Color.meet : Color.secondary.opacity(0.28))
+            symbol(state)
+                .font(.system(size: 10, weight: state == .none ? .regular : .semibold))
                 .contentTransition(.symbolEffect(.replace))
                 .symbolEffect(.bounce, value: isMeet)
                 .frame(width: 24, height: 20, alignment: .trailing)
@@ -306,11 +306,31 @@ private struct MeetHeart: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .sensoryFeedback(.impact(weight: .light), trigger: isMeet)
+        .sensoryFeedback(.impact(weight: .light), trigger: state)
         .disabled(disabled)
         // While moving / duplicating, taps fall through to the day underneath.
         .allowsHitTesting(!disabled)
-        .accessibilityLabel(isMeet ? "会う日を解除" : "会う日にする")
+        .accessibilityLabel(label(state))
+    }
+
+    /// Off: faint outline. Mine only: pink outline (asking). Partner's only: pale fill (they're asking). Both: 会う日.
+    @ViewBuilder
+    private func symbol(_ state: MeetState) -> some View {
+        switch state {
+        case .none: Image(systemName: "heart").foregroundStyle(Color.secondary.opacity(0.28))
+        case .mine: Image(systemName: "heart").foregroundStyle(Color.meet)
+        case .theirs: Image(systemName: "heart.fill").foregroundStyle(Color.meet.opacity(0.4))
+        case .both: Image(systemName: "heart.fill").foregroundStyle(Color.meet)
+        }
+    }
+
+    private func label(_ state: MeetState) -> String {
+        switch state {
+        case .none: "会う日にする"
+        case .mine: "会いたい日（相手の返事待ち）"
+        case .theirs: "相手が会いたい日"
+        case .both: "会う日"
+        }
     }
 }
 
@@ -410,7 +430,7 @@ struct PlacedEvent: Identifiable {
     /// A preview of where a relocated event will land.
     var isPinned = false
 
-    var id: String { "\(isPinned ? "pin" : "")\(event.eventIdentifier ?? "")|\(event.startDate.timeIntervalSince1970)|\(startCol)" }
+    var id: String { "\(isPinned ? "pin" : "")\(event.itemID)|\(startCol)" }
 }
 
 enum WeekLayout {

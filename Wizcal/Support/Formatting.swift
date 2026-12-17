@@ -105,6 +105,10 @@ enum Fmt {
     private static let monthTitleFormatter = make("yyyy年M月")
     private static let fullDateFormatter = make("yyyy年M月d日(E)")
     private static let timeFormatter = make("H:mm")
+    private static let shortDateFormatter = make("M/d(E)")
+
+    /// 10/26(月)
+    static func shortDate(_ date: Date) -> String { shortDateFormatter.string(from: date) }
 
     /// 2026年9月
     static func monthTitle(_ date: Date) -> String { monthTitleFormatter.string(from: date) }

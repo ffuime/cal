@@ -12,6 +12,27 @@ struct EventDraft: Codable, Equatable {
     var url = ""
     var notes = ""
     var recurrence = Recurrence()
+    /// 「相手と共有する」: kept in the pair's Firestore calendar instead of Apple's. On by default for new events.
+    var isShared = true
+
+    private enum CodingKeys: String, CodingKey {
+        case title, calendarID, isAllDay, start, end, location, url, notes, recurrence, isShared
+    }
+
+    /// Older saved templates have no `isShared`; every field falls back to its default.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        title = try c.decodeIfPresent(String.self, forKey: .title) ?? ""
+        calendarID = try c.decodeIfPresent(String.self, forKey: .calendarID)
+        isAllDay = try c.decodeIfPresent(Bool.self, forKey: .isAllDay) ?? false
+        start = try c.decodeIfPresent(Date.self, forKey: .start) ?? .now
+        end = try c.decodeIfPresent(Date.self, forKey: .end) ?? start.addingTimeInterval(3600)
+        location = try c.decodeIfPresent(String.self, forKey: .location) ?? ""
+        url = try c.decodeIfPresent(String.self, forKey: .url) ?? ""
+        notes = try c.decodeIfPresent(String.self, forKey: .notes) ?? ""
+        recurrence = try c.decodeIfPresent(Recurrence.self, forKey: .recurrence) ?? Recurrence()
+        isShared = try c.decodeIfPresent(Bool.self, forKey: .isShared) ?? false
+    }
 
     /// A new one-hour event on `day`: the next full hour when it is today, otherwise 9:00.
     init(day: Date) {
@@ -37,6 +58,7 @@ struct EventDraft: Codable, Equatable {
         url = event.url?.absoluteString ?? ""
         notes = event.notes ?? ""
         recurrence = Recurrence(rule: event.recurrenceRules?.first)
+        isShared = event.isShared
     }
 
     /// The same time of day and length, moved to `day`.
