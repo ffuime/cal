@@ -53,9 +53,22 @@ struct SettingsView: View {
                     }
                 }
             }
+
+            Section {
+                LabeledContent("バージョン", value: Self.version)
+                LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "-")
+            }
         }
         .navigationTitle("設定")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// 1.0.0 (12): the number is the GitHub Actions run, so each build can be told apart.
+    private static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "-"
+        let build = info?["CFBundleVersion"] as? String ?? "-"
+        return "\(short) (\(build))"
     }
 
     private func visibility(_ calendar: EKCalendar) -> Binding<Bool> {
