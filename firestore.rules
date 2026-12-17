@@ -1,6 +1,6 @@
 rules_version = '2';
 
-// Wizcal: two-person shared calendar.
+// Withand: two-person shared calendar.
 // users/{uid}            -> { pairId }
 // invites/{code}         -> { pairId, createdBy, expiresAt }   6-digit code, 24h
 // pairs/{pairId}         -> { members: [uid, uid], names: {uid: name}, joinCode }

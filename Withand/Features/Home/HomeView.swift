@@ -92,7 +92,7 @@ struct HomeView: View {
         layered
             .sheet(isPresented: $showMonthPicker) {
                 MonthPickerSheet(selected: displayedMonth) { jump(to: $0) }
-                    .presentationDetents([.medium])
+                    .presentationDetents([.height(MonthPickerSheet.height)])
             }
             .sheet(isPresented: $showActivity) {
                 ActivityView()
@@ -173,6 +173,7 @@ struct HomeView: View {
         ) { day, _ in
             DayEventList(
                 day: day,
+                onOpen: openDetail,
                 onEdit: { openEditor(.edit($0)) },
                 onDelete: delete,
                 onRelocate: startRelocation,
@@ -498,7 +499,7 @@ struct HomeView: View {
         selectedDate = today
     }
 
-    /// Links: wizcal://day/<date> focuses that day.
+    /// Links: withand://day/<date> focuses that day.
     private func open(_ url: URL) {
         guard let day = DeepLink.day(from: url) else { return }
         path.removeAll()

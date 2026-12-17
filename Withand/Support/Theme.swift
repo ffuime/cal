@@ -44,6 +44,7 @@ enum SettingsKey {
     static let templates = "templates"
     static let dimPastEvents = "dimPastEvents"
     static let meetDays = "meetDays"
+    static let mapApp = "mapApp"
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {

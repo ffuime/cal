@@ -1,9 +1,10 @@
-name: Wizcal
+name: Withand
 options:
   bundleIdPrefix: com.ffuime
   deploymentTarget:
     iOS: "26.0"
   createIntermediateGroups: true
+  developmentLanguage: ja
 packages:
   Firebase:
     url: https://github.com/firebase/firebase-ios-sdk
@@ -17,11 +18,11 @@ settings:
     CODE_SIGN_STYLE: Automatic
     TARGETED_DEVICE_FAMILY: "1"
 targets:
-  Wizcal:
+  Withand:
     type: application
     platform: iOS
     sources:
-      - path: Wizcal
+      - path: Withand
     dependencies:
       - package: Firebase
         product: FirebaseCore
@@ -30,9 +31,13 @@ targets:
       - package: Firebase
         product: FirebaseFirestore
     info:
-      path: Config/Wizcal-Info.plist
+      path: Config/Withand-Info.plist
       properties:
-        CFBundleDisplayName: Wizcal
+        CFBundleDisplayName: Withand
+        CFBundleDevelopmentRegion: ja
+        CFBundleLocalizations: [ja]
+        CFBundleAllowMixedLocalizations: false
+        LSApplicationQueriesSchemes: [comgooglemaps]
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         LSRequiresIPhoneOS: true
@@ -44,8 +49,8 @@ targets:
         UIBackgroundModes: [fetch]
         BGTaskSchedulerPermittedIdentifiers: [com.ffuime.qyobi.refresh]
         CFBundleURLTypes:
-          - CFBundleURLName: com.ffuime.wizcal
-            CFBundleURLSchemes: [wizcal]
+          - CFBundleURLName: com.ffuime.withand
+            CFBundleURLSchemes: [withand]
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi

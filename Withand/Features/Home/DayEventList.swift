@@ -6,6 +6,7 @@ import SwiftUI
 /// hand sideways drags to the pager.
 struct DayEventList: View {
     let day: Date
+    var onOpen: (EKEvent) -> Void
     var onEdit: (EKEvent) -> Void
     var onDelete: (EKEvent) -> Void
     var onRelocate: (EKEvent, RelocationKind) -> Void
@@ -40,27 +41,28 @@ struct DayEventList: View {
                     .listRowSeparator(event.itemID == events.first?.itemID ? .hidden : .visible, edges: .top)
                     .listRowInsets(Self.rowInsets)
                     .contentShape(Rectangle())
-                    .onTapGesture { onEdit(event) }
+                    // A tap shows the summary; pulling that sheet up (or swiping right) edits.
+                    .onTapGesture { onOpen(event) }
                     .swipeActions(edge: .trailing) {
                         Button(role: .destructive) { onDelete(event) } label: {
                             Image(systemName: "trash")
                         }
                         .tint(.red)
                     }
-                    // Swiping all the way runs the first action: duplicate.
+                    // Edit sits leftmost, so swiping all the way edits.
                     .swipeActions(edge: .leading, allowsFullSwipe: true) {
-                        Button { onRelocate(event, .duplicate) } label: {
-                            Image(systemName: "plus.square.on.square")
+                        Button { onEdit(event) } label: {
+                            Image(systemName: "pencil")
                         }
-                        .tint(.gray)
+                        .tint(Color(.darkGray))
                         Button { onRelocate(event, .move) } label: {
                             Image(systemName: "calendar.badge.clock")
                         }
-                        .tint(Color(.systemGray2))
-                        Button { onEdit(event) } label: {
-                            Image(systemName: "pencil.and.outline")
+                        .tint(.gray)
+                        Button { onRelocate(event, .duplicate) } label: {
+                            Image(systemName: "plus.square.on.square")
                         }
-                        .tint(Color(.darkGray))
+                        .tint(Color(.systemGray2))
                     }
             }
 
@@ -114,7 +116,7 @@ private struct EventRow: View {
                     detail(location, icon: "map.fill")
                 }
                 if let url = event.url {
-                    detail(url.absoluteString, icon: "link")
+                    detail(url.absoluteString, icon: "link", color: .blue)
                 }
                 if let notes = event.notes?.trimmingCharacters(in: .whitespacesAndNewlines), !notes.isEmpty {
                     Text(notes)
@@ -155,11 +157,11 @@ private struct EventRow: View {
         }
     }
 
-    private func detail(_ text: String, icon: String) -> some View {
+    private func detail(_ text: String, icon: String, color: Color = .secondary) -> some View {
         Label(text, systemImage: icon)
             .labelStyle(DetailLabelStyle())
             .font(.system(size: 12))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(color)
             .lineLimit(1)
     }
 }

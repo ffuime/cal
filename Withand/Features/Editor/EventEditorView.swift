@@ -156,6 +156,8 @@ struct EventEditorView: View {
                     TextField("場所", text: $draft.location)
                     TextField("URL", text: $draft.url)
                         .keyboardType(.URL)
+                        // A link reads as one: blue once it looks like a URL.
+                        .foregroundStyle(ExternalLinks.looksLikeURL(draft.url) ? Color.blue : Color.primary)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     TextField("メモ", text: $draft.notes, axis: .vertical)

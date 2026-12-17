@@ -17,27 +17,55 @@ struct TemplateTray: View {
     @State private var draggingID: UUID?
 
     var body: some View {
-        VStack(spacing: 8) {
+        VStack(spacing: 10) {
             header
                 .contentShape(Rectangle())
                 .gesture(swipeToClose)
 
-            ScrollView {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 10)], spacing: 10) {
-                    ForEach(templates.templates) { template in
-                        chip(template)
+            if templates.templates.isEmpty {
+                emptyState
+            } else {
+                ScrollView {
+                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible(), spacing: 10)], spacing: 10) {
+                        ForEach(templates.templates) { template in
+                            chip(template)
+                        }
                     }
+                    .padding(.horizontal, 14)
+                    .padding(.bottom, 16)
+                    .animation(.snappy, value: templates.templates.map(\.id))
                 }
-                .padding(.horizontal, 14)
-                .padding(.bottom, 16)
-                .animation(.snappy, value: templates.templates.map(\.id))
+                .scrollIndicators(.hidden)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
         .glassEffect(.regular, in: .rect(cornerRadius: 28))
         .padding(.horizontal, 8)
         .padding(.bottom, 4)
         .offset(y: dragOffset)
+    }
+
+    private var emptyState: some View {
+        VStack(spacing: 10) {
+            Image(systemName: "square.on.square.dashed")
+                .font(.system(size: 30, weight: .light))
+                .foregroundStyle(.tertiary)
+            Text("よく使う予定をテンプレートにしておくと、\nドラッグするだけで追加できます。")
+                .font(.system(size: 13))
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button(action: onAdd) {
+                Label("テンプレートを作成", systemImage: "plus")
+                    .font(.system(size: 14, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 6)
+            }
+            .buttonStyle(.glassProminent)
+            .tint(.brand)
+            .padding(.top, 4)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .padding(.bottom, 24)
     }
 
     private var header: some View {
@@ -48,8 +76,14 @@ struct TemplateTray: View {
                 .padding(.top, 6)
             // The title is centered on the tray itself, independent of the buttons on either side.
             ZStack {
-                Text("テンプレート")
-                    .font(.system(size: 16, weight: .bold))
+                VStack(spacing: 1) {
+                    Text("テンプレート")
+                        .font(.system(size: 16, weight: .bold))
+                    Text(selecting ? "削除するものを選択" : "長押しで日付へドラッグ")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.secondary)
+                        .contentTransition(.opacity)
+                }
                 HStack {
                     // Same construction as the pill on the right, so height and icon size match.
                     pillButton("xmark", action: onClose)
@@ -183,32 +217,56 @@ private struct TemplateChip: View {
     }
 
     var body: some View {
-        HStack(spacing: 8) {
-            if selecting {
-                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
-                    .font(.system(size: 18))
-                    .foregroundStyle(selected ? Color.brand : Color.secondary)
-            }
-            RoundedRectangle(cornerRadius: 2)
-                .fill(color)
-                .frame(width: 4)
-            VStack(alignment: .leading, spacing: 1) {
-                Text(template.draft.title)
-                    .font(.system(size: 14, weight: .bold))
-                    .foregroundStyle(.primary)
-                    .lineLimit(1)
-                Text(timeText)
-                    .font(.system(size: 11))
+        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
+        HStack(alignment: .top, spacing: 8) {
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(spacing: 6) {
+                    Circle()
+                        .fill(color)
+                        .frame(width: 8, height: 8)
+                    Text(template.draft.title.isEmpty ? "新規予定" : template.draft.title)
+                        .font(.system(size: 15, weight: .bold))
+                        .foregroundStyle(.primary)
+                        .lineLimit(1)
+                }
+                Label(timeText, systemImage: template.draft.isAllDay ? "sun.max" : "clock")
+                    .labelStyle(ChipLabelStyle())
+                    .font(.system(size: 12, weight: .medium))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)
             }
             Spacer(minLength: 0)
+            if selecting {
+                Image(systemName: selected ? "checkmark.circle.fill" : "circle")
+                    .font(.system(size: 19))
+                    .foregroundStyle(selected ? Color.brand : Color.secondary)
+                    .contentTransition(.symbolEffect(.replace))
+            } else if template.draft.isShared {
+                Image(systemName: "heart.fill")
+                    .font(.system(size: 11))
+                    .foregroundStyle(color)
+            }
         }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 8)
-        .frame(maxWidth: .infinity)
-        .background(Color(.secondarySystemBackground), in: RoundedRectangle(cornerRadius: 14, style: .continuous))
-        .contentShape(.dragPreview, RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 12)
+        .padding(.vertical, 11)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(color.opacity(0.12), in: shape)
+        .background(Color(.systemBackground).opacity(0.6), in: shape)
+        .overlay {
+            shape.strokeBorder(selected ? Color.brand : color.opacity(0.25), lineWidth: selected ? 2 : 1)
+        }
+        .scaleEffect(selecting && selected ? 0.97 : 1)
+        .animation(.snappy(duration: 0.2), value: selected)
+        .contentShape(.dragPreview, shape)
         .contentShape(Rectangle())
+    }
+}
+
+private struct ChipLabelStyle: LabelStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        HStack(spacing: 4) {
+            configuration.icon.font(.system(size: 10, weight: .semibold))
+            configuration.title
+        }
     }
 }

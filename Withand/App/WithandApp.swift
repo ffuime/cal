@@ -3,7 +3,7 @@ import FirebaseCore
 import SwiftUI
 
 @main
-struct WizcalApp: App {
+struct WithandApp: App {
     @State private var store = CalendarStore()
     @State private var templates = TemplateStore()
     @State private var toasts = ToastCenter()
@@ -26,6 +26,7 @@ struct WizcalApp: App {
                 .environment(pair)
                 // Buttons are black / white; the checkmark, ＋ and 保存 set the brand color themselves.
                 .tint(.primary)
+                .environment(\.locale, Locale(identifier: "ja_JP"))
                 .preferredColorScheme(AppTheme(rawValue: theme)?.colorScheme)
                 .task {
                     store.pair = pair

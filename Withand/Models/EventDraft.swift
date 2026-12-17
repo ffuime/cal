@@ -85,7 +85,7 @@ struct EventDraft: Codable, Equatable {
             event.endDate = max(start, end)
         }
         event.location = location.isEmpty ? nil : location
-        event.url = url.isEmpty ? nil : URL(string: url)
+        event.url = ExternalLinks.webURL(url)
         event.notes = notes.isEmpty ? nil : notes
         if let rules = event.recurrenceRules {
             for rule in rules { event.removeRecurrenceRule(rule) }

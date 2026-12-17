@@ -61,12 +61,25 @@ struct EventDetailSheet: View {
                     .fixedSize(horizontal: false, vertical: true)
 
                     if let location = event.location, !location.isEmpty {
-                        infoRow(icon: "map.fill") { Text(location) }
+                        // Opens in the map app chosen in 設定.
+                        infoRow(icon: "map.fill") {
+                            Button { ExternalLinks.openMap(location) } label: {
+                                Text(location)
+                                    .foregroundStyle(.blue)
+                                    .multilineTextAlignment(.leading)
+                            }
+                            .buttonStyle(.plain)
+                        }
                     }
                     if let url = event.url {
                         infoRow(icon: "link") {
-                            Link(url.absoluteString, destination: url)
-                                .lineLimit(1)
+                            Link(destination: url) {
+                                Text(url.absoluteString)
+                                    .foregroundStyle(.blue)
+                                    .underline()
+                                    .lineLimit(2)
+                                    .multilineTextAlignment(.leading)
+                            }
                         }
                     }
                     if let notes = event.notes, !notes.isEmpty {
@@ -78,6 +91,12 @@ struct EventDetailSheet: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
             }
             .toolbar {
+                // Same as pulling the sheet up: the sheet grows into the editor.
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { withAnimation(.snappy) { detent = .large } } label: {
+                        Image(systemName: "pencil")
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button(role: .destructive, action: requestDelete) {
                         Image(systemName: "trash")

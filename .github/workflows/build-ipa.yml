@@ -24,7 +24,7 @@ jobs:
           GOOGLE_SERVICE_INFO_PLIST: ${{ secrets.GOOGLE_SERVICE_INFO_PLIST }}
         run: |
           if [ -n "$GOOGLE_SERVICE_INFO_PLIST" ]; then
-            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > Wizcal/GoogleService-Info.plist
+            echo "$GOOGLE_SERVICE_INFO_PLIST" | base64 --decode > Withand/GoogleService-Info.plist
             echo "GoogleService-Info.plist added"
           else
             echo "::warning::GOOGLE_SERVICE_INFO_PLIST secret is not set; sharing will be unavailable in this build"
@@ -39,8 +39,8 @@ jobs:
         run: |
           set -o pipefail
           xcodebuild \
-            -project Wizcal.xcodeproj \
-            -scheme Wizcal \
+            -project Withand.xcodeproj \
+            -scheme Withand \
             -configuration Release \
             -sdk iphoneos \
             -destination 'generic/platform=iOS' \
@@ -52,10 +52,10 @@ jobs:
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY="" \
             build | tee build.log | grep -E "error:|warning: .*deprecated|BUILD" || true
-          if [ ! -d build/Build/Products/Release-iphoneos/Wizcal.app ]; then
+          if [ ! -d build/Build/Products/Release-iphoneos/Withand.app ]; then
             # Surface compile errors as annotations, readable without signing in.
             grep -E "error:" build.log | sort -u | head -40 | while IFS= read -r line; do
-              echo "::error::${line#*Wizcal/}"
+              echo "::error::${line#*Withand/}"
             done
             exit 1
           fi
@@ -63,16 +63,16 @@ jobs:
       - name: Package IPA
         run: |
           mkdir -p Payload
-          cp -R build/Build/Products/Release-iphoneos/Wizcal.app Payload/
-          zip -qry Wizcal-unsigned.ipa Payload
-          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" Payload/Wizcal.app/Info.plist
-          if [ -f Payload/Wizcal.app/GoogleService-Info.plist ]; then echo "::notice::Firebase config included"; else echo "::warning::Firebase config missing"; fi
-          ls -la Wizcal-unsigned.ipa
+          cp -R build/Build/Products/Release-iphoneos/Withand.app Payload/
+          zip -qry Withand-unsigned.ipa Payload
+          /usr/libexec/PlistBuddy -c "Print :CFBundleIdentifier" -c "Print :CFBundleShortVersionString" -c "Print :CFBundleVersion" Payload/Withand.app/Info.plist
+          if [ -f Payload/Withand.app/GoogleService-Info.plist ]; then echo "::notice::Firebase config included"; else echo "::warning::Firebase config missing"; fi
+          ls -la Withand-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Wizcal-unsigned-ipa
-          path: Wizcal-unsigned.ipa
+          name: Withand-unsigned-ipa
+          path: Withand-unsigned.ipa
 
       - uses: actions/upload-artifact@v4
         if: failure()

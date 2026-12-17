@@ -1,6 +1,6 @@
 # Firebase の設定（共有カレンダー）
 
-Wizcal の「ふたりで使う」機能は Firebase（Authentication と Cloud Firestore）を使います。
+Withand の「ふたりで使う」機能は Firebase（Authentication と Cloud Firestore）を使います。
 Apple Developer Program は不要です。プッシュ通知は使わず、アプリ内のお知らせとローカル通知で知らせます。
 無料の Spark プランで動きます（Cloud Functions は使いません）。
 

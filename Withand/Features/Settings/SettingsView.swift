@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage(SettingsKey.theme, store: AppGroup.defaults) private var theme = AppTheme.system.rawValue
     @AppStorage(SettingsKey.weekStart, store: AppGroup.defaults) private var weekStart = 1
     @AppStorage(SettingsKey.dimPastEvents) private var dimPast = false
+    @AppStorage(SettingsKey.mapApp, store: AppGroup.defaults) private var mapApp = MapApp.apple.rawValue
 
     var body: some View {
         @Bindable var store = store
@@ -23,6 +24,14 @@ struct SettingsView: View {
                 }
                 Toggle("過去の予定を薄く表示", isOn: $dimPast)
                     .tint(.brand)
+            }
+
+            Section {
+                Picker("場所を開くアプリ", selection: $mapApp) {
+                    ForEach(MapApp.allCases) { Text($0.label).tag($0.rawValue) }
+                }
+            } footer: {
+                Text("予定の「場所」をタップしたときに開くマップアプリです。")
             }
 
             Section {

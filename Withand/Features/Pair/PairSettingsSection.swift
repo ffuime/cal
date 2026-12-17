@@ -72,7 +72,7 @@ struct PairSettingsSection: View {
                     .font(.system(size: 12))
                     .foregroundStyle(.secondary)
             }
-            ShareLink(item: "Wizcal の招待コード：\(invite.code)") {
+            ShareLink(item: "Withand の招待コード：\(invite.code)") {
                 Label("コードを送る", systemImage: "square.and.arrow.up")
             }
         } else {
