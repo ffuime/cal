@@ -1,0 +1,69 @@
+name: QYOBI
+options:
+  bundleIdPrefix: com.ffuime
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    DEVELOPMENT_TEAM: ""
+    CODE_SIGN_STYLE: Automatic
+    TARGETED_DEVICE_FAMILY: "1"
+targets:
+  QYOBI:
+    type: application
+    platform: iOS
+    sources:
+      - path: WithDays
+    dependencies:
+      - target: QYOBIWidget
+        embed: true
+    entitlements:
+      path: Config/QYOBI.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ffuime.qyobi]
+    info:
+      path: Config/QYOBI-Info.plist
+      properties:
+        CFBundleDisplayName: QYOBI
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSRequiresIPhoneOS: true
+        UILaunchScreen: {}
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        NSCalendarsFullAccessUsageDescription: カレンダーの予定を表示・編集するために使用します。
+        CFBundleURLTypes:
+          - CFBundleURLName: com.ffuime.qyobi
+            CFBundleURLSchemes: [withdays]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+  QYOBIWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WithDaysWidget
+      - path: WithDays/Support/Formatting.swift
+      - path: WithDays/Support/Theme.swift
+      - path: WithDays/Support/AppGroup.swift
+    entitlements:
+      path: Config/QYOBIWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ffuime.qyobi]
+    info:
+      path: Config/QYOBIWidget-Info.plist
+      properties:
+        CFBundleDisplayName: QYOBI
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi.widget
