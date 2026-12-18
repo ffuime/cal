@@ -10,8 +10,8 @@ struct MonthPickerSheet: View {
     /// The year page the scroll view rests on.
     @State private var year: Int?
 
-    /// Height that fits the toolbar and three rows of tiles; HomeView sizes the sheet with it.
-    static let height: CGFloat = 300
+    /// Height that fits the toolbar and three rows of months with the same generous space above and below; HomeView sizes the sheet with it.
+    static let height: CGFloat = 400
 
     private static let yearSpan = 100
     private let spacing: CGFloat = 10
@@ -114,26 +114,20 @@ struct MonthPickerSheet: View {
     private func monthTile(_ year: Int, _ month: Int) -> some View {
         let isSelected = year == selectedYear && month == selectedMonth
         let isThisMonth = year == thisYear && month == thisMonth
-        let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
         return Button {
             pick(year, month)
         } label: {
-            HStack(alignment: .firstTextBaseline, spacing: 1) {
-                Text("\(month)")
-                    .font(.system(size: 22, weight: isSelected || isThisMonth ? .bold : .semibold))
-                    .monospacedDigit()
-                Text("月")
-                    .font(.system(size: 12, weight: .semibold))
-                    .opacity(0.7)
-            }
-            .foregroundStyle(isSelected ? Color.white : isThisMonth ? Color.brand : Color.primary)
-            .frame(maxWidth: .infinity)
-            .frame(height: tileHeight)
-            // Plain buttons: only the selected month gets a fill; this month is told by its brand color.
-            .background {
-                if isSelected { shape.fill(Color.brand) }
-            }
-            .contentShape(shape)
+            Text("\(month)")
+                .font(.system(size: 22, weight: isSelected || isThisMonth ? .bold : .medium))
+                .monospacedDigit()
+                .foregroundStyle(isSelected ? Color.white : isThisMonth ? Color.brand : Color.primary)
+                .frame(width: tileHeight, height: tileHeight)
+                // Plain buttons: only the selected month sits on a filled circle; this month is told by its brand color.
+                .background {
+                    if isSelected { Circle().fill(Color.brand) }
+                }
+                .frame(maxWidth: .infinity)
+                .contentShape(Rectangle())
         }
         .buttonStyle(TileButtonStyle())
     }
