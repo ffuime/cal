@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Year + 4×3 month tiles. The years page sideways and snap into place (like CSS scroll-snap);
+/// Year + 4×3 months. The years page sideways and snap into place (like CSS scroll-snap);
 /// the chevrons beside the year step one year.
 struct MonthPickerSheet: View {
     let selected: Date
@@ -11,7 +11,7 @@ struct MonthPickerSheet: View {
     @State private var year: Int?
 
     /// Height that fits the toolbar and three rows of tiles; HomeView sizes the sheet with it.
-    static let height: CGFloat = 330
+    static let height: CGFloat = 300
 
     private static let yearSpan = 100
     private let spacing: CGFloat = 10
@@ -46,7 +46,8 @@ struct MonthPickerSheet: View {
             .scrollIndicators(.hidden)
             .scrollPosition(id: $year)
             .sensoryFeedback(.selection, trigger: year)
-            .contentMargins(.top, 6, for: .scrollContent)
+            // Reach under the home indicator so the grid sits halfway between the bar and the sheet's bottom edge.
+            .ignoresSafeArea(edges: .bottom)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
@@ -107,7 +108,7 @@ struct MonthPickerSheet: View {
                 }
             }
         }
-        .frame(maxHeight: .infinity, alignment: .top)
+        .frame(maxHeight: .infinity, alignment: .center)
     }
 
     private func monthTile(_ year: Int, _ month: Int) -> some View {
@@ -128,18 +129,9 @@ struct MonthPickerSheet: View {
             .foregroundStyle(isSelected ? Color.white : isThisMonth ? Color.brand : Color.primary)
             .frame(maxWidth: .infinity)
             .frame(height: tileHeight)
+            // Plain buttons: only the selected month gets a fill; this month is told by its brand color.
             .background {
-                if isSelected {
-                    shape.fill(Color.brand)
-                } else {
-                    shape.fill(Color(.tertiarySystemFill))
-                }
-            }
-            .overlay {
-                // This month keeps a brand ring so it is found at a glance.
-                if isThisMonth && !isSelected {
-                    shape.strokeBorder(Color.brand, lineWidth: 1.5)
-                }
+                if isSelected { shape.fill(Color.brand) }
             }
             .contentShape(shape)
         }
