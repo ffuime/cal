@@ -116,6 +116,7 @@ enum WeekLoader {
     }
 
     static func load(at date: Date) -> WeekEntry {
+        SharedStore.markWidget()
         let snapshot = WidgetSnapshot.load()
         let days = weekDays(from: date, weekStart: snapshot.weekStart)
         let end = CalendarMath.addDays(7, to: days[0])

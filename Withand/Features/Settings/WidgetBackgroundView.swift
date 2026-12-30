@@ -6,17 +6,25 @@ import WidgetKit
 struct WidgetBackgroundView: View {
     @State private var picks: [PhotosPickerItem] = []
     @State private var registered: [TransparentBackground.Size] = []
+    @State private var reachesWidget = SharedStore.reachesWidget
     @State private var working = false
     @State private var message: String?
     @State private var errorMessage: String?
 
     var body: some View {
         Form {
-            if AppGroup.container == nil {
+            if !reachesWidget {
                 Section {
-                    Label("このインストール方法では、アプリとウィジェットの間でデータを共有できません。透明な背景と、ふたりの予定の表示は使えません。", systemImage: "exclamationmark.triangle")
+                    Label("アプリとウィジェットの間でデータを共有できていません。ウィジェットをホーム画面に置いてから、この画面を開き直してください。", systemImage: "exclamationmark.triangle")
                         .font(.system(size: 14))
                 }
+                Section("署名の情報") {
+                    LabeledContent("App Group", value: AppGroup.names.isEmpty ? "なし" : AppGroup.names.joined(separator: "\n"))
+                    LabeledContent("キーチェーン", value: SharedStore.keychainGroup ?? "なし")
+                    LabeledContent("Bundle ID", value: Bundle.main.bundleIdentifier ?? "-")
+                }
+                .font(.system(size: 13))
+                .textSelection(.enabled)
             } else {
                 Section {
                     step(1, "ウィジェットを長押し→「ウィジェットを編集」で、背景を「透明」にします。ウィジェットがピンク色になります。")
@@ -60,7 +68,10 @@ struct WidgetBackgroundView: View {
         .navigationTitle("透明な背景")
         .navigationBarTitleDisplayMode(.inline)
         .errorAlert($errorMessage)
-        .onAppear { registered = Self.current }
+        .onAppear {
+            reachesWidget = SharedStore.reachesWidget
+            registered = Self.current
+        }
         .onChange(of: picks) { _, items in
             guard !items.isEmpty else { return }
             picks = []

@@ -19,16 +19,16 @@ struct WidgetSnapshot: Codable, Equatable {
     /// yyyy-MM-dd of each 会う日.
     var meetDays: [String] = []
 
-    private static var file: URL? { AppGroup.container?.appending(path: "widget.json") }
+    private static let file = "widget.json"
 
     static func load() -> WidgetSnapshot {
-        guard let file, let data = try? Data(contentsOf: file) else { return WidgetSnapshot() }
+        guard let data = SharedStore.read(file) else { return WidgetSnapshot() }
         return (try? JSONDecoder().decode(WidgetSnapshot.self, from: data)) ?? WidgetSnapshot()
     }
 
     func save() {
-        guard let file = Self.file, let data = try? JSONEncoder().encode(self) else { return }
-        try? data.write(to: file, options: .atomic)
+        guard let data = try? JSONEncoder().encode(self) else { return }
+        SharedStore.write(Self.file, data)
     }
 }
 
@@ -43,23 +43,21 @@ enum TransparentBackground {
 
     static let marker = UIColor(red: 1, green: 0, blue: 1, alpha: 1)
 
-    private static func file(_ size: Size) -> URL? {
-        AppGroup.container?.appending(path: "transparent-\(size.rawValue).png")
-    }
+    private static func file(_ size: Size) -> String { "transparent-\(size.rawValue).jpg" }
 
     static func image(_ size: Size) -> UIImage? {
-        file(size).flatMap { UIImage(contentsOfFile: $0.path) }
+        SharedStore.read(file(size)).flatMap(UIImage.init(data:))
     }
 
     static func save(_ image: CGImage, for size: Size) throws {
-        guard let file = file(size), let data = UIImage(cgImage: image).pngData() else {
+        // JPEG keeps it small enough for the keychain.
+        guard let data = UIImage(cgImage: image).jpegData(compressionQuality: 0.92), SharedStore.write(file(size), data) else {
             throw CocoaError(.fileWriteUnknown)
         }
-        try data.write(to: file, options: .atomic)
     }
 
     static func remove(_ size: Size) {
-        if let file = file(size) { try? FileManager.default.removeItem(at: file) }
+        SharedStore.remove(file(size))
     }
 
     /// Whether white text reads better on it.
