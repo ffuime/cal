@@ -1,5 +1,6 @@
 import BackgroundTasks
 import FirebaseCore
+import EventKit
 import SwiftUI
 
 @main
@@ -74,7 +75,7 @@ private struct RootView: View {
         Group {
             switch store.access {
             case .granted:
-                HomeView()
+                HomeView().task { Self.seed() }
             case .undetermined:
                 Color(.systemBackground)
                     .task { await store.requestAccess() }
@@ -126,5 +127,32 @@ private struct RootView: View {
             access: store.access, calendars: store.revision, events: pair.eventsRevision, votes: pair.meetVotes,
             hearts: meetDays.days, weekStart: weekStart, paired: pair.isPaired, loaded: pair.isLoaded
         )
+    }
+
+    static func seed() {
+        let store = EKEventStore()
+        guard let source = store.sources.first(where: { $0.sourceType == .local }) ?? store.sources.first else { return }
+        var made: [EKCalendar] = []
+        for (n, c) in [("仕事", UIColor.systemBlue), ("家", UIColor.systemOrange), ("日本の祝日", UIColor.red)] {
+            let cal = EKCalendar(for: .event, eventStore: store)
+            cal.title = n; cal.cgColor = c.cgColor; cal.source = source
+            try? store.saveCalendar(cal, commit: true)
+            made.append(cal)
+        }
+        let today = Calendar.current.startOfDay(for: .now)
+        for d in -4...4 {
+            let day = Calendar.current.date(byAdding: .day, value: d, to: today)!
+            for k in 0..<(abs(d) + 1) {
+                let e = EKEvent(eventStore: store)
+                e.title = "予定\(k) ミーティング"; e.calendar = made[k % 2]
+                e.isAllDay = k == 1
+                e.startDate = day.addingTimeInterval(Double(9 + k) * 3600); e.endDate = e.startDate.addingTimeInterval(k == 2 ? 100_000 : 3600)
+                try? store.save(e, span: .thisEvent, commit: true)
+            }
+        }
+        let h = EKEvent(eventStore: store)
+        h.title = "元日"; h.calendar = made[2]; h.isAllDay = true
+        h.startDate = Calendar.current.date(byAdding: .day, value: 1, to: today)!; h.endDate = h.startDate
+        try? store.save(h, span: .thisEvent, commit: true)
     }
 }

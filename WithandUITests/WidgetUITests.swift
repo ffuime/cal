@@ -50,5 +50,17 @@ final class WidgetUITests: XCTestCase {
         XCUIDevice.shared.press(.home)
         sleep(12)
         shot("7-home")
+        app.activate()
+        sleep(2)
+        app.navigationBars.buttons.allElementsBoundByIndex.last?.tap()
+        sleep(2)
+        let row = app.staticTexts["ウィジェット"].firstMatch
+        for _ in 0..<4 where !row.isHittable { app.swipeUp() }
+        row.tap()
+        sleep(3)
+        shot("8-settings")
+        app.swipeUp()
+        sleep(1)
+        shot("9-status")
     }
 }
