@@ -45,6 +45,7 @@ enum SettingsKey {
     static let dimPastEvents = "dimPastEvents"
     static let meetDays = "meetDays"
     static let mapApp = "mapApp"
+    static let widgetBackground = "widgetBackground"
 }
 
 enum AppTheme: String, CaseIterable, Identifiable {

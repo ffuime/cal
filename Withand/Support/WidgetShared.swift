@@ -1,4 +1,5 @@
 import CoreGraphics
+import Darwin
 import Foundation
 import UIKit
 
@@ -18,6 +19,8 @@ struct WidgetSnapshot: Codable, Equatable {
     var sharedEvents: [Event] = []
     /// yyyy-MM-dd of each 会う日.
     var meetDays: [String] = []
+    /// The background chosen in the app, for the widget without its own settings.
+    var background: String?
 
     private static let file = "widget.json"
 
@@ -30,6 +33,24 @@ struct WidgetSnapshot: Codable, Equatable {
         guard let data = try? JSONEncoder().encode(self) else { return }
         SharedStore.write(Self.file, data)
     }
+}
+
+/// How far the widget got last time, shown in the app's settings: on a sideloaded phone there is no other way to look inside.
+enum WidgetLog {
+    private static let file = "widget-log"
+    nonisolated(unsafe) private static var lines: [String] = []
+
+    static func start(_ kind: String) {
+        lines = ["\(Fmt.shortDate(.now)) \(Fmt.time(.now)) \(kind)"]
+        mark("開始")
+    }
+
+    static func mark(_ stage: String) {
+        lines.append("\(stage)（空きメモリ \(os_proc_available_memory() / 1_048_576)MB）")
+        SharedStore.write(file, Data(lines.joined(separator: "\n").utf8))
+    }
+
+    static func read() -> String? { SharedStore.read(file).map { String(decoding: $0, as: UTF8.self) } }
 }
 
 /// iOS has no see-through widgets outside the clear Home Screen look, so 「透明」 paints the piece of wallpaper
