@@ -40,7 +40,7 @@ struct WithandApp: App {
 /// Checks the pair's activity now and then while the app is closed, as far as iOS allows,
 /// and turns the partner's news into local notifications.
 enum BackgroundRefresh {
-    static let identifier = "com.ffuime.qyobi.refresh"
+    static let identifier = "com.ffuime.withand.refresh"
 
     static func register() {
         BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: nil) { task in
@@ -65,6 +65,8 @@ enum BackgroundRefresh {
 private struct RootView: View {
     @Environment(CalendarStore.self) private var store
     @Environment(PairStore.self) private var pair
+    @Environment(MeetDayStore.self) private var meetDays
+    @AppStorage(SettingsKey.weekStart, store: AppGroup.defaults) private var weekStart = 1
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
 
@@ -91,13 +93,38 @@ private struct RootView: View {
                 }
             }
         }
+        // Whatever the widget shows has changed: hand it over once things settle.
+        .task(id: widgetInputs) {
+            try? await Task.sleep(for: .milliseconds(600))
+            if !Task.isCancelled { WidgetBridge.publish(pair: pair) }
+        }
         .onChange(of: scenePhase) { _, phase in
             pair.isActive = phase == .active
             switch phase {
             case .active: store.refreshStatus()
-            case .background: BackgroundRefresh.schedule()
+            case .background:
+                BackgroundRefresh.schedule()
+                WidgetBridge.publish(pair: pair)
             default: break
             }
         }
+    }
+
+    private struct WidgetInputs: Equatable {
+        let access: CalendarAccess
+        let calendars: Int
+        let events: Int
+        let votes: [String: Set<String>]
+        let hearts: Set<String>
+        let weekStart: Int
+        let paired: Bool
+        let loaded: Bool
+    }
+
+    private var widgetInputs: WidgetInputs {
+        WidgetInputs(
+            access: store.access, calendars: store.revision, events: pair.eventsRevision, votes: pair.meetVotes,
+            hearts: meetDays.days, weekStart: weekStart, paired: pair.isPaired, loaded: pair.isLoaded
+        )
     }
 }

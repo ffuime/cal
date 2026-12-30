@@ -26,6 +26,10 @@ struct SettingsView: View {
                     .tint(.brand)
             }
 
+            Section("ウィジェット") {
+                NavigationLink("透明な背景") { WidgetBackgroundView() }
+            }
+
             Section {
                 Picker("場所を開くアプリ", selection: $mapApp) {
                     ForEach(MapApp.allCases) { Text($0.label).tag($0.rawValue) }

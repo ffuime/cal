@@ -73,6 +73,12 @@ final class PairStore {
         didSet { UserDefaults.standard.set(lastNotified.timeIntervalSince1970, forKey: Keys.lastNotified) }
     }
 
+    /// Which of the pair's parts have arrived since launch; until all have, empty lists mean "not known yet".
+    private var arrived: Set<String> = []
+    private static let parts: Set<String> = ["pair", "events", "meetDays"]
+    /// True when what's here can be trusted, including "not in a pair" and "Firebase isn't set up".
+    var isLoaded: Bool { !Self.isConfigured || arrived == Self.parts }
+
     @ObservationIgnored private var userListener: ListenerRegistration?
     @ObservationIgnored private var pairListeners: [ListenerRegistration] = []
     @ObservationIgnored private var started = false
@@ -141,7 +147,11 @@ final class PairStore {
         userListener?.remove()
         userListener = db.collection("users").document(uid).addSnapshotListener { [weak self] snapshot, _ in
             let pairID = snapshot?.data()?["pairId"] as? String
-            Task { @MainActor in self?.attach(pairID: pairID) }
+            let known = snapshot != nil
+            Task { @MainActor in
+                self?.attach(pairID: pairID)
+                if known, pairID == nil { self?.arrived = Self.parts }
+            }
         }
     }
 
@@ -150,6 +160,7 @@ final class PairStore {
         pairListeners.forEach { $0.remove() }
         pairListeners = []
         self.pairID = pairID
+        arrived = []
         members = []
         names = [:]
         events = []
@@ -167,6 +178,7 @@ final class PairStore {
                 guard let self, self.pairID == pairID else { return }
                 self.members = members
                 self.names = names
+                self.arrived.insert("pair")
                 if members.count == 2 { self.invite = nil }
             }
         })
@@ -176,6 +188,7 @@ final class PairStore {
             Task { @MainActor in
                 guard let self, self.pairID == pairID else { return }
                 self.events = list
+                self.arrived.insert("events")
                 self.eventsRevision += 1
             }
         })
@@ -190,6 +203,7 @@ final class PairStore {
             Task { @MainActor in
                 guard let self, self.pairID == pairID else { return }
                 self.meetVotes = votes
+                self.arrived.insert("meetDays")
             }
         })
 
@@ -468,6 +482,9 @@ final class PairStore {
     /// For BGAppRefreshTask: fetch the latest activity once and notify what's new.
     func refreshInBackground() async {
         await start()
+        // Launched in the background, the listeners need a moment to bring in the pair.
+        for _ in 0..<40 where !isLoaded { try? await Task.sleep(for: .milliseconds(250)) }
+        WidgetBridge.publish(pair: self)
         guard let pairID else { return }
         let snapshot = try? await db.collection("pairs").document(pairID).collection("activity")
             .order(by: "at", descending: true).limit(to: 20).getDocuments()

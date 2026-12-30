@@ -6,7 +6,7 @@ Apple Developer Program は不要です。プッシュ通知は使わず、ア�
 
 ## 1. Firebase プロジェクトを作る
 1. https://console.firebase.google.com で「プロジェクトを追加」。Google アナリティクスはオフで構いません。
-2. 「iOS アプリを追加」で、Apple バンドル ID に `com.ffuime.qyobi` を入力。
+2. 「iOS アプリを追加」で、Apple バンドル ID に `com.ffuime.withand` を入力。
    - サイドロード時にツールがバンドル ID を書き換えても動きます（ログに警告が出るだけです）。
 3. `GoogleService-Info.plist` をダウンロード。**リポジトリにはコミットしないでください**（公開リポジトリのため）。
    SDK の追加・初期化コードの手順は飛ばして構いません（アプリ側で対応済み）。

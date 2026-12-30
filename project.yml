@@ -24,16 +24,22 @@ targets:
     sources:
       - path: Withand
     dependencies:
+      - target: WithandWidget
+        embed: true
       - package: Firebase
         product: FirebaseCore
       - package: Firebase
         product: FirebaseAuth
       - package: Firebase
         product: FirebaseFirestore
+    entitlements:
+      path: Config/Withand.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ffuime.withand]
     info:
       path: Config/Withand-Info.plist
       properties:
-        CFBundleDisplayName: Withand
+        CFBundleDisplayName: Withand.
         CFBundleDevelopmentRegion: ja
         CFBundleLocalizations: [ja]
         CFBundleAllowMixedLocalizations: false
@@ -47,13 +53,41 @@ targets:
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         NSCalendarsFullAccessUsageDescription: カレンダーの予定を表示・編集するために使用します。
         UIBackgroundModes: [fetch]
-        BGTaskSchedulerPermittedIdentifiers: [com.ffuime.qyobi.refresh]
+        BGTaskSchedulerPermittedIdentifiers: [com.ffuime.withand.refresh]
         CFBundleURLTypes:
           - CFBundleURLName: com.ffuime.withand
             CFBundleURLSchemes: [withand]
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.qyobi
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.withand
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         OTHER_LDFLAGS: ["$(inherited)", "-ObjC"]
+  WithandWidget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: WithandWidget
+      - path: Withand/Support/Formatting.swift
+      - path: Withand/Support/Theme.swift
+      - path: Withand/Support/AppGroup.swift
+      - path: Withand/Support/WidgetShared.swift
+    entitlements:
+      path: Config/WithandWidget.entitlements
+      properties:
+        com.apple.security.application-groups: [group.com.ffuime.withand]
+    info:
+      path: Config/WithandWidget-Info.plist
+      properties:
+        CFBundleDisplayName: Withand.
+        CFBundleDevelopmentRegion: ja
+        CFBundleLocalizations: [ja]
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSCalendarsFullAccessUsageDescription: ウィジェットに予定を表示するために使用します。
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.withand.widget
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""

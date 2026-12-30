@@ -84,8 +84,11 @@ enum DeepLink {
     }()
 
     static func url(for day: Date) -> URL {
-        URL(string: "\(scheme)://day/\(formatter.string(from: day))")!
+        URL(string: "\(scheme)://day/\(key(for: day))")!
     }
+
+    /// 2026-10-26, also how a 会う日 is stored.
+    static func key(for day: Date) -> String { formatter.string(from: day) }
 
     static func day(from url: URL) -> Date? {
         guard url.scheme == scheme, url.host == "day" else { return nil }
