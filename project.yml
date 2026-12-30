@@ -91,3 +91,20 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.withand.widget
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+  WithandUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources: [WithandUITests]
+    dependencies:
+      - target: Withand
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.ffuime.withand.uitests
+schemes:
+  Withand:
+    build:
+      targets:
+        Withand: all
+    test:
+      targets: [WithandUITests]

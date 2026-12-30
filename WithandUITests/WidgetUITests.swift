@@ -1,0 +1,54 @@
+import XCTest
+
+/// Puts the week widget on the simulator's Home Screen and saves what it looks like.
+final class WidgetUITests: XCTestCase {
+    private let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+
+    private func shot(_ name: String) {
+        try? XCUIScreen.main.screenshot().pngRepresentation.write(to: URL(fileURLWithPath: "/tmp/shots/\(name).png"))
+        try? board.debugDescription.write(toFile: "/tmp/shots/\(name).txt", atomically: true, encoding: .utf8)
+    }
+
+    @discardableResult
+    private func tap(_ query: XCUIElementQuery, _ labels: [String], wait: TimeInterval = 6) -> Bool {
+        let match = query.matching(NSPredicate(format: "label IN %@", labels)).firstMatch
+        guard match.waitForExistence(timeout: wait) else { return false }
+        match.tap()
+        return true
+    }
+
+    func testWidget() {
+        continueAfterFailure = true
+        let app = XCUIApplication()
+        app.launch()
+        sleep(3)
+        shot("1-launch")
+        tap(board.buttons, ["Allow Full Access", "フルアクセスを許可"])
+        sleep(4)
+        shot("2-app")
+        XCUIDevice.shared.press(.home)
+        sleep(2)
+        board.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.62)).press(forDuration: 2.5)
+        sleep(1)
+        shot("3-jiggle")
+        tap(board.buttons, ["Edit"])
+        sleep(1)
+        tap(board.buttons, ["Add Widget"])
+        sleep(3)
+        shot("4-gallery")
+        let search = board.searchFields.firstMatch
+        if search.waitForExistence(timeout: 5) { search.tap(); search.typeText("Withand") }
+        sleep(2)
+        shot("5-search")
+        let result = board.descendants(matching: .any).matching(NSPredicate(format: "label BEGINSWITH 'Withand'")).allElementsBoundByIndex.last { $0.isHittable }
+        result?.tap()
+        sleep(5)
+        shot("6-preview")
+        let add = board.buttons.matching(NSPredicate(format: "label CONTAINS 'Add Widget'")).allElementsBoundByIndex.last { $0.isHittable }
+        add?.tap()
+        sleep(3)
+        XCUIDevice.shared.press(.home)
+        sleep(12)
+        shot("7-home")
+    }
+}
