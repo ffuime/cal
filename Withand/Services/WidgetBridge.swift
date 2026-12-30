@@ -10,6 +10,7 @@ enum WidgetBridge {
         snapshot.weekStart = defaults.object(forKey: SettingsKey.weekStart) as? Int ?? 1
         snapshot.hiddenCalendars = defaults.stringArray(forKey: SettingsKey.hiddenCalendars) ?? []
         snapshot.holidayCalendar = defaults.string(forKey: SettingsKey.holidayCalendar) ?? ""
+        snapshot.background = defaults.string(forKey: SettingsKey.widgetBackground)
         // Still connecting: keep what the widget had rather than blanking it.
         if pair.isLoaded {
             let from = CalendarMath.addDays(-8, to: .now)

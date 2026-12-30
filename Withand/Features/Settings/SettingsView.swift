@@ -26,8 +26,8 @@ struct SettingsView: View {
                     .tint(.brand)
             }
 
-            Section("ウィジェット") {
-                NavigationLink("透明な背景") { WidgetBackgroundView() }
+            Section {
+                NavigationLink("ウィジェット") { WidgetSettingsView() }
             }
 
             Section {

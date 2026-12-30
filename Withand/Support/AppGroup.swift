@@ -13,7 +13,9 @@ enum AppGroup {
 
     static let container: URL? = {
         let renamed = Bundle.main.object(forInfoDictionaryKey: "ALTAppGroups") as? [String] ?? []
-        let guesses = ["group.\(Bundle.main.bundleIdentifier ?? "")", "group.com.ffuime.withand"]
+        // Some tools name it after the app's own bundle ID, which the widget's ends one part later.
+        let id = Bundle.main.bundleIdentifier ?? ""
+        let guesses = ["group.\(id)", "group.\(id.split(separator: ".").dropLast().joined(separator: "."))", "group.com.ffuime.withand"]
         for group in (names + renamed).sorted() + guesses {
             if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group) { return url }
         }

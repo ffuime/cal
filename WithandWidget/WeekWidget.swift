@@ -6,17 +6,31 @@ import WidgetKit
 @main
 struct WithandWidgetBundle: WidgetBundle {
     var body: some Widget {
+        SimpleWeekWidget()
         WeekWidget()
     }
 }
 
+/// The background comes from the app's settings. Needs nothing from App Intents, which not every sideloaded install can run.
+struct SimpleWeekWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "SimpleWeekWidget", provider: SimpleWeekProvider()) { entry in
+            WeekWidgetView(entry: entry)
+        }
+        .configurationDisplayName("今週の予定")
+        .description("1週間の予定を表示します。背景はアプリの設定で変えられます。")
+        .supportedFamilies([.systemMedium, .systemLarge])
+    }
+}
+
+/// Each widget has its own background setting.
 struct WeekWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: "WeekWidget", intent: WeekWidgetIntent.self, provider: WeekProvider()) { entry in
             WeekWidgetView(entry: entry)
         }
-        .configurationDisplayName("今週の予定")
-        .description("1週間の予定を表示します。日付をタップするとその日を開きます。")
+        .configurationDisplayName("今週の予定（個別設定）")
+        .description("背景をウィジェットごとに変えられます。日付をタップするとその日を開きます。")
         .supportedFamilies([.systemMedium, .systemLarge])
     }
 }
@@ -81,33 +95,62 @@ struct WeekEvent: Identifiable {
     }
 }
 
-struct WeekProvider: AppIntentTimelineProvider {
-    func placeholder(in context: Context) -> WeekEntry {
-        WeekEntry(date: .now, days: WeekLoader.weekDays(from: .now, weekStart: 1).map { WeekDay(date: $0) }, hasAccess: true)
+struct SimpleWeekProvider: TimelineProvider {
+    func placeholder(in context: Context) -> WeekEntry { WeekLoader.placeholder }
+
+    func getSnapshot(in context: Context, completion: @escaping (WeekEntry) -> Void) {
+        completion(WeekLoader.entries(at: [.now], nil, context.family)[0])
     }
 
+    func getTimeline(in context: Context, completion: @escaping (Timeline<WeekEntry>) -> Void) {
+        completion(WeekLoader.timeline(nil, context.family))
+    }
+}
+
+struct WeekProvider: AppIntentTimelineProvider {
+    func placeholder(in context: Context) -> WeekEntry { WeekLoader.placeholder }
+
     func snapshot(for configuration: WeekWidgetIntent, in context: Context) async -> WeekEntry {
-        entry(at: .now, configuration, context)
+        WeekLoader.entries(at: [.now], configuration.background, context.family)[0]
     }
 
     func timeline(for configuration: WeekWidgetIntent, in context: Context) async -> Timeline<WeekEntry> {
-        // The app reloads the widget itself; this catches edits made in other apps, and the change of day.
-        let midnight = CalendarMath.addDays(1, to: CalendarMath.startOfDay(.now))
-        let entries = [entry(at: .now, configuration, context), entry(at: midnight, configuration, context)]
-        return Timeline(entries: entries, policy: .after(Date(timeIntervalSinceNow: 60 * 60)))
-    }
-
-    private func entry(at date: Date, _ configuration: WeekWidgetIntent, _ context: Context) -> WeekEntry {
-        var entry = WeekLoader.load(at: date)
-        entry.background = configuration.background
-        if configuration.background == .transparent {
-            entry.wallpaper = TransparentBackground.image(context.family == .systemLarge ? .large : .medium)
-        }
-        return entry
+        WeekLoader.timeline(configuration.background, context.family)
     }
 }
 
 enum WeekLoader {
+    static var placeholder: WeekEntry {
+        WeekEntry(date: .now, days: weekDays(from: .now, weekStart: 1).map { WeekDay(date: $0) }, hasAccess: true)
+    }
+
+    /// The app reloads the widget itself; this catches edits made in other apps, and the change of day.
+    static func timeline(_ background: WidgetBackground?, _ family: WidgetFamily) -> Timeline<WeekEntry> {
+        let midnight = CalendarMath.addDays(1, to: CalendarMath.startOfDay(.now))
+        return Timeline(entries: entries(at: [.now, midnight], background, family), policy: .after(Date(timeIntervalSinceNow: 60 * 60)))
+    }
+
+    /// `background` nil means the one chosen in the app.
+    static func entries(at dates: [Date], _ background: WidgetBackground?, _ family: WidgetFamily) -> [WeekEntry] {
+        WidgetLog.start(background == nil ? "今週の予定" : "個別設定")
+        SharedStore.markWidget()
+        let snapshot = WidgetSnapshot.load()
+        let background = background ?? snapshot.background.flatMap(WidgetBackground.init) ?? .light
+        let wallpaper = background == .transparent ? TransparentBackground.image(family == .systemLarge ? .large : .medium) : nil
+        WidgetLog.mark("設定を読み込み")
+        let store = EKEventStore.authorizationStatus(for: .event) == .fullAccess ? EKEventStore() : nil
+        let calendars = store?.calendars(for: .event) ?? []
+        WidgetLog.mark(store == nil ? "カレンダーの許可なし" : "カレンダー\(calendars.count)個")
+        let entries = dates.map { date in
+            var entry = load(at: date, snapshot, store, calendars)
+            entry.background = background
+            entry.wallpaper = wallpaper
+            return entry
+        }
+        WidgetLog.mark("完了・予定\(entries[0].days.reduce(0) { $0 + $1.events.count })件")
+        return entries
+    }
+
     /// The week containing `date`, starting on the app's week-start setting.
     static func weekDays(from date: Date, weekStart: Int) -> [Date] {
         let today = CalendarMath.startOfDay(date)
@@ -115,9 +158,7 @@ enum WeekLoader {
         return (0..<7).map { CalendarMath.addDays($0, to: start) }
     }
 
-    static func load(at date: Date) -> WeekEntry {
-        SharedStore.markWidget()
-        let snapshot = WidgetSnapshot.load()
+    private static func load(at date: Date, _ snapshot: WidgetSnapshot, _ store: EKEventStore?, _ calendars: [EKCalendar]) -> WeekEntry {
         let days = weekDays(from: date, weekStart: snapshot.weekStart)
         let end = CalendarMath.addDays(7, to: days[0])
         let meetDays = Set(snapshot.meetDays)
@@ -126,11 +167,8 @@ enum WeekLoader {
             WeekEvent(id: $0.id, title: $0.title, color: .brand, start: $0.start, end: $0.end, isAllDay: $0.isAllDay)
         }
         var holidays = Set<Date>()
-        let hasAccess = EKEventStore.authorizationStatus(for: .event) == .fullAccess
-        if hasAccess {
-            let store = EKEventStore()
+        if let store {
             // Same holiday and visibility settings as the app: holidays only color dates.
-            let calendars = store.calendars(for: .event)
             let holidayCalendar = calendars.first { $0.calendarIdentifier == snapshot.holidayCalendar }
                 ?? calendars.first { $0.title.contains("祝日") }
                 ?? calendars.first { $0.type == .subscription && $0.title.localizedCaseInsensitiveContains("holiday") }
@@ -157,7 +195,7 @@ enum WeekLoader {
                 }
             )
         }
-        return WeekEntry(date: date, days: week, hasAccess: hasAccess)
+        return WeekEntry(date: date, days: week, hasAccess: store != nil)
     }
 
     private static func event(_ event: EKEvent) -> WeekEvent {
@@ -203,7 +241,7 @@ struct WeekWidgetView: View {
     @ViewBuilder
     private var content: some View {
         if needsWallpaper {
-            Text("アプリの 設定 →「透明な背景」で\n背景を登録してください")
+            Text("アプリの 設定 →「ウィジェット」で\n透明な背景を登録してください")
                 .font(.system(size: 13, weight: .bold))
                 .foregroundStyle(.white)
                 .multilineTextAlignment(.center)
