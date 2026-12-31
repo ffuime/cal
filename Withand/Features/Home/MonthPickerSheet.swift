@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// Year + 4×3 months. The years page sideways and snap into place (like CSS scroll-snap);
-/// the chevrons beside the year step one year.
+/// the chevrons beside the year step one year, and tapping the year turns the months into a year wheel.
 struct MonthPickerSheet: View {
     let selected: Date
     var onPick: (Date) -> Void
@@ -9,6 +9,7 @@ struct MonthPickerSheet: View {
     @Environment(\.dismiss) private var dismiss
     /// The year page the scroll view rests on.
     @State private var year: Int?
+    @State private var pickingYear = false
 
     /// Height that fits the toolbar and three rows of months with the same generous space above and below; HomeView sizes the sheet with it.
     static let height: CGFloat = 400
@@ -32,19 +33,14 @@ struct MonthPickerSheet: View {
 
     var body: some View {
         NavigationStack {
-            ScrollView(.horizontal) {
-                LazyHStack(spacing: 0) {
-                    ForEach(years, id: \.self) { page in
-                        monthGrid(page)
-                            .padding(.horizontal, 20)
-                            .containerRelativeFrame(.horizontal)
-                    }
+            Group {
+                if pickingYear {
+                    yearWheel
+                } else {
+                    monthPages
                 }
-                .scrollTargetLayout()
             }
-            .scrollTargetBehavior(.paging)
-            .scrollIndicators(.hidden)
-            .scrollPosition(id: $year)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .sensoryFeedback(.selection, trigger: year)
             // Reach under the home indicator so the grid sits halfway between the bar and the sheet's bottom edge.
             .ignoresSafeArea(edges: .bottom)
@@ -70,16 +66,53 @@ struct MonthPickerSheet: View {
         .tint(.primary)
     }
 
+    private var monthPages: some View {
+        ScrollView(.horizontal) {
+            LazyHStack(spacing: 0) {
+                ForEach(years, id: \.self) { page in
+                    monthGrid(page)
+                        .padding(.horizontal, 20)
+                        .containerRelativeFrame(.horizontal)
+                }
+            }
+            .scrollTargetLayout()
+        }
+        .scrollTargetBehavior(.paging)
+        .scrollIndicators(.hidden)
+        .scrollPosition(id: $year)
+    }
+
+    private var yearWheel: some View {
+        Picker("年", selection: Binding(get: { shownYear }, set: { year = $0 })) {
+            ForEach(years, id: \.self) { Text("\(String($0))年").tag($0) }
+        }
+        .pickerStyle(.wheel)
+        .labelsHidden()
+        .padding(.horizontal, 20)
+    }
+
     /// ‹ 2026年 › — the year in the middle, a chevron to each side.
     private var yearStepper: some View {
         HStack(spacing: 2) {
             stepButton(-1, icon: "chevron.left")
-            Text("\(String(shownYear))年")
-                .font(.system(size: 19, weight: .bold))
-                .monospacedDigit()
-                .contentTransition(.numericText(value: Double(shownYear)))
-                .animation(.snappy, value: shownYear)
-                .frame(minWidth: 84)
+            Button {
+                withAnimation(.snappy) { pickingYear.toggle() }
+            } label: {
+                HStack(spacing: 4) {
+                    Text("\(String(shownYear))年")
+                        .font(.system(size: 19, weight: .bold))
+                        .monospacedDigit()
+                        .contentTransition(.numericText(value: Double(shownYear)))
+                        .animation(.snappy, value: shownYear)
+                    Image(systemName: "chevron.down")
+                        .font(.system(size: 10, weight: .bold))
+                        .rotationEffect(.degrees(pickingYear ? 180 : 0))
+                }
+                .frame(minWidth: 96, minHeight: 32)
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(.plain)
+            .accessibilityHint(pickingYear ? "月の選択に戻る" : "年を選ぶ")
             stepButton(1, icon: "chevron.right")
         }
     }
