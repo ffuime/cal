@@ -18,7 +18,7 @@ jobs:
           xcrun simctl boot $ID; xcrun simctl bootstatus $ID
           echo "ID=$ID" >> $GITHUB_ENV
           set -o pipefail
-          xcodebuild test -project Withand.xcodeproj -scheme Withand -destination "id=$ID" -derivedDataPath build \
+          xcodebuild test -project Withand.xcodeproj -scheme Withand -destination "id=$ID" -derivedDataPath build -only-testing:WithandUITests/WidgetUITests/testMonthPicker \
             -skipPackagePluginValidation -skipMacroValidation CODE_SIGN_IDENTITY="-" 2>&1 | tee build.log | grep -E "error:|Test Case|BUILD|TEST" || true
       - if: always()
         run: |

@@ -63,4 +63,29 @@ final class WidgetUITests: XCTestCase {
         sleep(1)
         shot("9-status")
     }
+
+    func testMonthPicker() {
+        let app = XCUIApplication()
+        app.launch()
+        sleep(3)
+        tap(board.buttons, ["Allow Full Access", "フルアクセスを許可"])
+        sleep(4)
+        app.buttons.matching(NSPredicate(format: "label CONTAINS '年' AND label CONTAINS '月'")).firstMatch.tap()
+        sleep(2)
+        shot("p1-months")
+        let year = app.buttons.matching(NSPredicate(format: "label MATCHES '[0-9]{4}年.*' AND NOT label CONTAINS '月'")).firstMatch
+        let before = year.label
+        year.tap()
+        sleep(2)
+        shot("p2-wheel")
+        let wheel = app.pickerWheels.firstMatch
+        XCTAssertTrue(wheel.waitForExistence(timeout: 3))
+        wheel.swipeUp()
+        sleep(3)
+        shot("p3-spun")
+        XCTAssertNotEqual(year.label, before)
+        year.tap()
+        sleep(2)
+        shot("p4-back")
+    }
 }
